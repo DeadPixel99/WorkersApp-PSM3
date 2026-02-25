@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Upload Version";
+}
+<h2>Upload Version for @ViewBag.FileName</h2>
+<form asp-action="UploadVersion" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="id" value="@ViewBag.FileId" />
+    <div class="mb-3">
+        <label class="form-label">Version Name</label>
+        <input type="text" name="versionName" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <input type="file" name="file" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Upload</button>
+    <a asp-action="Versions" asp-route-id="@ViewBag.FileId" class="btn btn-secondary">Back</a>
+</form>

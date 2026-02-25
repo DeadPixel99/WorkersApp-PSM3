@@ -1,0 +1,4 @@
+EXPERIMENT 3 START: 2026-02-25T17:29:18
+Source: existing WorkersApp codebase (Experiment 1 / PSM1)
+DB Migration: already completed (Npgsql PostgreSQL)
+K8s Target: Docker Desktop Kubernetes

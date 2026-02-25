@@ -1,0 +1,139 @@
+@using Microsoft.AspNetCore.Identity
+@{
+    ViewData["Title"] = "Chat";
+    var chats = ViewBag.Chats as List<WorkersApp.Models.Chat.Chat> ?? new();
+    int currentChat = ViewBag.CurrentChat ?? 0;
+    var names = ViewBag.ChatDisplayNames as Dictionary<int,string> ?? new();
+    var allUsers = ViewBag.AllUsers as IEnumerable<IdentityUser> ?? new List<IdentityUser>();
+    var modifyUsers = ViewBag.ModifyUsers as IEnumerable<IdentityUser> ?? new List<IdentityUser>();
+    var currentChatObj = chats.FirstOrDefault(c => c.Id == currentChat);
+    bool readOnly = currentChatObj?.IsSystem ?? false;
+}
+<div class="row">
+    <div class="col-4 border-end" style="height:80vh; overflow-y:auto;">
+        <input type="text" id="chatFilter" class="form-control mb-2" placeholder="Filter chats" />
+        <button class="btn btn-sm btn-success mb-2" data-bs-toggle="modal" data-bs-target="#startPrivateModal">Write message</button>
+        <button class="btn btn-sm btn-primary mb-2 ms-2" data-bs-toggle="modal" data-bs-target="#createGroupModal">Create group chat</button>
+        <ul class="list-group" id="chatList">
+        @foreach (var chat in chats)
+        {
+            var displayName = names.ContainsKey(chat.Id) ? names[chat.Id] : chat.Name;
+            <li class="list-group-item @(currentChat==chat.Id?"active":"")" data-chat-id="@chat.Id">
+                <a asp-action="Index" asp-route-chatId="@chat.Id" class="text-decoration-none text-dark">@displayName</a>
+            </li>
+        }
+        </ul>
+    </div>
+    <div class="col-8 d-flex flex-column" id="chatArea" data-chat-id="@currentChat" data-readonly="@readOnly.ToString().ToLower()" data-user-id="@ViewBag.CurrentUserId">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 id="chatTitle" class="mb-0"></h5>
+            <button id="modifyChatBtn" class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#modifyChatModal" style="display:none;">Modify chat</button>
+        </div>
+        <div id="messages" class="flex-grow-1 overflow-auto mb-2"></div>
+        <form id="sendForm" class="d-flex align-items-center mt-auto" style="display:@(readOnly?"none":"flex")">
+            <div class="position-relative me-1" id="attachWrapper">
+                <label id="attachLabel" for="fileInput">&#128206;</label>
+                <span id="attachIndicator" class="position-absolute translate-middle p-1 bg-success border border-light rounded-circle" style="top:25%;left:75%;display:none;"></span>
+            </div>
+            <input type="file" id="fileInput" class="d-none" />
+            <input type="text" id="messageInput" class="form-control border-0" autocomplete="off" />
+            <button class="btn btn-primary ms-2" type="submit">&#10148;</button>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="startPrivateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Start private chat</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" asp-action="StartPrivate">
+                    <div class="mb-3">
+                        <label class="form-label">User</label>
+                        <select name="userId" class="form-select">
+                        @foreach (var u in allUsers)
+                        {
+                            <option value="@u.Id">@u.Email</option>
+                        }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Start</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createGroupModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create group chat</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" asp-action="CreateGroup" id="createGroupForm">
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input class="form-control" name="name" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modifyChatModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Modify chat</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" asp-action="Edit" id="modifyChatForm">
+                    <input type="hidden" name="id" id="modifyChatId" />
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input class="form-control" name="name" id="modifyChatName" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Users</label>
+                        <div id="modifyChatUsers">
+                            @foreach (var user in modifyUsers)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="@user.Id" id="mod_u_@user.Id" name="users" />
+                                    <label class="form-check-label" for="mod_u_@user.Id">@user.Email</label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <button type="button" class="btn btn-danger" id="deleteChatBtn">Delete chat</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.js"></script>
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+    <script>
+        var chatData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            chats.ToDictionary(c => c.Id, c => new { name = names.ContainsKey(c.Id) ? names[c.Id] : c.Name, creatorId = c.CreatorId, isSystem = c.IsSystem, members = c.Members.Select(m => m.UserId) })));
+        document.getElementById('chatFilter').addEventListener('input', function(){
+            var f = this.value.toLowerCase();
+            document.querySelectorAll('#chatList li').forEach(function(li){
+                li.style.display = li.textContent.toLowerCase().includes(f) ? '' : 'none';
+            });
+        });
+    </script>
+}

@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36109.1 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkersApp", "WorkersApp\WorkersApp.csproj", "{B932D795-6CAB-49B7-A684-BD0AE93A76BB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B932D795-6CAB-49B7-A684-BD0AE93A76BB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B932D795-6CAB-49B7-A684-BD0AE93A76BB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B932D795-6CAB-49B7-A684-BD0AE93A76BB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B932D795-6CAB-49B7-A684-BD0AE93A76BB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {785BD819-C160-4FF5-AD35-8C7815EB0661}
+	EndGlobalSection
+EndGlobal

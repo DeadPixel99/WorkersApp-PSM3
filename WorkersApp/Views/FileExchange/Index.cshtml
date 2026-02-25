@@ -1,0 +1,53 @@
+@model IEnumerable<WorkersApp.Models.UserFileViewModel>
+@using WorkersApp.Models
+@{
+    ViewData["Title"] = "My Files";
+}
+<h2>My Files</h2>
+<p>
+    <a class="btn btn-primary" asp-action="Upload">Upload New File</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>File Name</th>
+            <th>Size (KB)</th>
+            <th>Uploaded</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model)
+{
+    <tr>
+        <td>
+            @item.Record.OriginalFileName
+            @if (item.IsShared)
+            {
+                <span class="badge bg-primary">shared by user @item.SharedByEmail</span>
+            }
+        </td>
+        <td>@(item.Record.Size / 1024)</td>
+        <td>@item.Record.UploadedAt.ToLocalTime()</td>
+        <td>
+            <a class="btn btn-sm btn-secondary" asp-action="Download" asp-route-id="@item.Record.Id">Download</a>
+            @if (item.AccessLevel == null || item.AccessLevel >= FileAccessLevel.Update)
+            {
+                <a class="btn btn-sm btn-info" asp-action="Versions" asp-route-id="@item.Record.Id">Versions</a>
+            }
+            @if (!item.IsShared)
+            {
+                <a class="btn btn-sm btn-warning" asp-action="AccessControl" asp-route-id="@item.Record.Id">Access control</a>
+            }
+            @if (!item.IsShared || (item.IsShared && item.AccessLevel >= FileAccessLevel.Delete))
+            {
+                <form asp-action="Delete" asp-route-id="@item.Record.Id" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@item.Record.Id" />
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this file?');">Delete</button>
+                </form>
+            }
+        </td>
+    </tr>
+}
+    </tbody>
+</table>

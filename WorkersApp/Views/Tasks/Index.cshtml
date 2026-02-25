@@ -1,0 +1,98 @@
+@model WorkersApp.Models.TaskIndexViewModel
+@{
+    ViewData["Title"] = "Tasks";
+}
+<h2>Tasks</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-2">
+        <a asp-action="Index" asp-route-filter="assigned-open" class="tile-link">
+            <div class="card text-center text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">My Open Tasks</h5>
+                    <p class="display-6">@Model.UnclosedAssignedCount</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 mb-2">
+        <a asp-action="Index" asp-route-filter="review-open" class="tile-link">
+            <div class="card text-center text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Review Pending</h5>
+                    <p class="display-6">@Model.UnclosedReviewCount</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 mb-2">
+        <a asp-action="Index" asp-route-filter="assigned" class="tile-link">
+            <div class="card text-center text-white bg-secondary">
+                <div class="card-body">
+                    <h5 class="card-title">All My Tasks</h5>
+                    <p class="display-6">@Model.TotalAssignedCount</p>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create">Create Task</a>
+</p>
+<h4>My Tasks</h4>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Assignee</th>
+            <th>Due</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model.Tasks)
+{
+    <tr>
+        <td>@item.Title</td>
+        <td>@item.Status</td>
+        <td>@item.Assignee?.UserName</td>
+        <td>@item.DueDate?.ToString("yyyy-MM-dd")</td>
+        <td>
+            <a class="btn btn-sm btn-info" asp-action="Details" asp-route-id="@item.Id">View</a>
+            <a class="btn btn-sm btn-secondary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+            <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+        </td>
+    </tr>
+}
+    </tbody>
+</table>
+
+@if (Model.ReviewTasks.Any())
+{
+    <h4>Tasks to be reviewed</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Assignee</th>
+                <th>Due</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+    @foreach (var item in Model.ReviewTasks)
+    {
+        <tr>
+            <td>@item.Title</td>
+            <td>@item.Assignee?.UserName</td>
+            <td>@item.DueDate?.ToString("yyyy-MM-dd")</td>
+            <td>
+                <a class="btn btn-sm btn-info" asp-action="Details" asp-route-id="@item.Id">View</a>
+            </td>
+        </tr>
+    }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,149 @@
+@model WorkersApp.Models.Goal
+@{
+    ViewData["Title"] = "Goal Details";
+    var percent = Model.TargetValue == 0 ? 0 : (Model.CurrentValue - Model.StartValue) / (Model.TargetValue - Model.StartValue) * 100;
+}
+<h2>@Model.Title</h2>
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">Description</dt>
+        <dd class="col-sm-9">@Model.Description</dd>
+        <dt class="col-sm-3">Progress</dt>
+        <dd class="col-sm-9">@percent.ToString("0")% (@Model.CurrentValue @Model.Unit of @Model.TargetValue @Model.Unit)</dd>
+        <dt class="col-sm-3">Due</dt>
+        <dd class="col-sm-9">@Model.DueDate?.ToShortDateString()</dd>
+        <dt class="col-sm-3">Reviewer</dt>
+        <dd class="col-sm-9">@Model.Reviewer?.UserName</dd>
+        @if (Model.Rating != null)
+        {
+            <dt class="col-sm-3">Rating</dt>
+            <dd class="col-sm-9">@Model.Rating / 5</dd>
+            <dt class="col-sm-3">Feedback</dt>
+            <dd class="col-sm-9">@Model.Feedback</dd>
+        }
+    </dl>
+</div>
+<p>
+    @if (percent < 100)
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+    }
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</p>
+
+@{
+    bool isCreator = User.Identity?.Name == Model.User.UserName;
+    bool isReviewer = User.Identity?.Name == Model.Reviewer?.UserName;
+}
+
+<h5>Sub Goals</h5>
+<ul class="list-group mb-3">
+@foreach (var sg in Model.SubGoals.OrderBy(s => s.Order))
+{
+    <li class="list-group-item">
+        @if (sg.IsDone)
+        {
+            <span class="badge bg-success me-2">done</span>
+        }
+        @if (!string.IsNullOrWhiteSpace(sg.Feedback))
+        {
+            <a href="#" data-bs-toggle="modal" data-bs-target="#sg-feedback-@sg.Id" class="me-1 text-decoration-none">@sg.Description</a>
+        }
+        else
+        {
+            <span>@sg.Description</span>
+        }
+        @if (sg.Rating != null)
+        {
+            <span class="ms-2 text-warning">
+                @for (int i = 0; i < sg.Rating; i++)
+                {
+                    <span>&#9733;</span>
+                }
+                @for (int i = sg.Rating.Value; i < 5; i++)
+                {
+                    <span class="text-secondary">&#9733;</span>
+                }
+            </span>
+        }
+        @if (isCreator && percent < 100)
+        {
+            if (!sg.IsDone)
+            {
+                <form asp-action="CompleteSubGoal" asp-route-id="@sg.Id" method="post" class="d-inline ms-2">
+                    <button type="submit" class="btn btn-sm btn-success me-1">Complete</button>
+                </form>
+                <form asp-action="DeleteSubGoal" asp-route-id="@sg.Id" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            }
+        }
+        @if (isReviewer && sg.IsDone && sg.Rating == null && percent < 100)
+        {
+            <form asp-action="AddSubGoalFeedback" method="post" class="mt-2">
+                <input type="hidden" name="id" value="@sg.Id" />
+                <div class="mb-1">
+                    <div class="rating">
+                        @for (int i = 5; i >= 1; i--)
+                        {
+                            <input type="radio" id="sg-@sg.Id-star-@i" name="rating" value="@i" />
+                            <label for="sg-@sg.Id-star-@i">&#9733;</label>
+                        }
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <textarea name="feedback" class="form-control"></textarea>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">Submit</button>
+            </form>
+        }
+        @if (!string.IsNullOrWhiteSpace(sg.Feedback))
+        {
+            <div class="modal fade" id="sg-feedback-@sg.Id" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Subgoal Feedback</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            @sg.Feedback
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </li>
+}
+</ul>
+@if (isCreator && percent < 100)
+{
+    <form asp-action="AddSubGoal" asp-route-id="@Model.Id" method="post" class="mb-3">
+        <div class="input-group">
+            <input type="text" name="description" class="form-control" placeholder="New subgoal" />
+            <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+    </form>
+}
+
+@if (percent >= 100 && Model.Rating == null && User.Identity?.Name == Model.Reviewer?.UserName)
+{
+    <form asp-action="AddFeedback" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+            <div class="mb-3">
+                <label class="form-label">Rating</label>
+                <div class="rating">
+                    @for (int i = 5; i >= 1; i--)
+                    {
+                        <input type="radio" id="star-@i" name="rating" value="@i" />
+                        <label for="star-@i">&#9733;</label>
+                    }
+                </div>
+            </div>
+        <div class="mb-3">
+            <label for="feedback" class="form-label">Feedback</label>
+            <textarea name="feedback" class="form-control"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Feedback</button>
+    </form>
+}

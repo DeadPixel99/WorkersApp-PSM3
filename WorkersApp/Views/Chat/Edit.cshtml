@@ -1,0 +1,24 @@
+@model WorkersApp.Models.Chat.Chat
+@{
+    ViewData["Title"] = "Edit chat";
+    var allUsers = ViewBag.AllUsers as IEnumerable<Microsoft.AspNetCore.Identity.IdentityUser> ?? new List<Microsoft.AspNetCore.Identity.IdentityUser>();
+}
+<h2>Edit chat</h2>
+<form method="post">
+    <div class="mb-3">
+        <label class="form-label">Name</label>
+        <input class="form-control" name="name" value="@Model.Name" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Users</label>
+        @foreach (var user in allUsers)
+        {
+            var isMember = Model.Members.Any(m => m.UserId == user.Id);
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="users" value="@user.Id" id="edit_u_@user.Id" @(isMember ? "checked" : string.Empty) />
+                <label class="form-check-label" for="edit_u_@user.Id">@user.UserName</label>
+            </div>
+        }
+    </div>
+    <button class="btn btn-primary" type="submit">Save</button>
+</form>

@@ -1,0 +1,52 @@
+@model IEnumerable<WorkersApp.Models.Goal>
+@{
+    ViewData["Title"] = "Goals";
+    var reviewCount = ViewBag.ReviewCount as int? ?? 0;
+}
+<h2>Goals</h2>
+<p>
+    <a asp-action="ReviewList" class="btn btn-info">Goals to review (@reviewCount)</a>
+    <a asp-action="Create" class="btn btn-primary ms-2">Create Goal</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Progress</th>
+            <th>Due</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model)
+{
+    var percent = item.TargetValue == 0 ? 0 : (item.CurrentValue - item.StartValue) / (item.TargetValue - item.StartValue) * 100;
+    <tr>
+        <td>
+            @item.Title
+            @if (percent >= 100)
+            {
+                if (item.Rating == null && item.ReviewerId != null)
+                {
+                    <span class="badge bg-warning text-dark ms-1">waiting for reviewer</span>
+                }
+                else
+                {
+                    <span class="badge bg-success ms-1">completed</span>
+                }
+            }
+        </td>
+        <td>@percent.ToString("0")%</td>
+        <td>@item.DueDate?.ToShortDateString()</td>
+        <td>
+            @if (percent < 100)
+            {
+                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a><text> | </text>
+            }
+            <a asp-action="Details" asp-route-id="@item.Id">Details</a><text> | </text>
+            <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+        </td>
+    </tr>
+}
+    </tbody>
+</table>

@@ -1,0 +1,99 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.tile-link {
+  text-decoration: none;
+}
+
+.tile-link .card {
+  transition: transform 0.1s ease-in-out;
+}
+
+.tile-link .card:hover {
+  transform: scale(1.02);
+}
+.rating { direction: rtl; display: inline-flex; }
+.rating > input { display: none; }
+.rating > label { font-size: 1.5rem; color: #ddd; cursor: pointer; }
+.rating > input:checked ~ label,
+.rating > label:hover,
+.rating > label:hover ~ label { color: #f5c518; }
+
+/* chat styles */
+#chatArea {
+  height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#messages {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+.message {
+  max-width: 75%;
+  padding: 4px 10px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+}
+
+.my-message {
+  background-color: #dcf8c6;
+  align-self: flex-end;
+}
+
+.other-message {
+  background-color: #f1f0f0;
+  align-self: flex-start;
+}
+
+/* send form styles */
+#sendForm {
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  padding: 4px;
+}
+
+#sendForm input[type="text"] {
+  border: none;
+  box-shadow: none;
+}
+
+#sendForm button {
+  border-radius: 20px;
+}
+
+#attachLabel {
+  cursor: pointer;
+  color: #6c757d;
+  padding: 0 10px;
+  font-size: 1.2rem;
+}
+
+#attachIndicator {
+  width: 8px;
+  height: 8px;
+  display: none;
+}
+

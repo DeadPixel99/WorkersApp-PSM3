@@ -1,0 +1,44 @@
+@model IEnumerable<WorkersApp.Models.Goal>
+@{
+    ViewData["Title"] = "Goals to Review";
+}
+<h2>Goals to Review</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>User</th>
+            <th>Progress</th>
+            <th>Due</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model)
+{
+    var percent = item.TargetValue == 0 ? 0 : (item.CurrentValue - item.StartValue) / (item.TargetValue - item.StartValue) * 100;
+    <tr>
+        <td>
+            @item.Title
+            @if (percent >= 100 && item.Rating == null)
+            {
+                <span class="badge bg-warning text-dark ms-1">waiting for review</span>
+            }
+            else if (percent >= 100)
+            {
+                <span class="badge bg-success ms-1">completed</span>
+            }
+        </td>
+        <td>@item.User.UserName</td>
+        <td>@percent.ToString("0")%</td>
+        <td>@item.DueDate?.ToShortDateString()</td>
+        <td>
+            <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+        </td>
+    </tr>
+}
+    </tbody>
+</table>
+<p>
+    <a asp-action="Index" class="btn btn-secondary">Back to My Goals</a>
+</p>
