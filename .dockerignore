@@ -1,0 +1,13 @@
+**/.git
+**/.vs
+**/bin
+**/obj
+**/node_modules
+**/.idea
+*.md
+*.docx
+experiment3_evidence/
+terraform/
+k6/
+.github/
+k8s/

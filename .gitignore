@@ -1,0 +1,22 @@
+# Binaries and large files
+*.exe
+*.zip
+*.tar.gz
+*.docx
+k6-bin/
+k6-v*.zip
+
+# IDE
+.vs/
+*.user
+*.suo
+
+# Build artifacts
+bin/
+obj/
+
+# Claude
+.claude/
+
+# Evidence archives
+experiment3_evidence_*.tar.gz

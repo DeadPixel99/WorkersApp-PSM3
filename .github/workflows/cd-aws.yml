@@ -1,0 +1,74 @@
+# Experiment 3 / PSM3 — CD Pipeline: AWS EKS
+# Manual trigger — demonstrates multi-cloud portability per T22/T23
+
+name: CD — AWS EKS
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+env:
+  AWS_REGION: eu-central-1
+  EKS_CLUSTER_NAME: workersapp-eks
+  ECR_REPOSITORY: workersapp
+  IMAGE_NAME: workersapp
+
+jobs:
+  deploy-aws:
+    runs-on: ubuntu-latest
+    environment: aws-${{ github.event.inputs.environment }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push to ECR
+        run: |
+          ECR_REGISTRY=${{ steps.login-ecr.outputs.registry }}
+          docker build -t $ECR_REGISTRY/${{ env.ECR_REPOSITORY }}:${{ github.sha }} .
+          docker tag $ECR_REGISTRY/${{ env.ECR_REPOSITORY }}:${{ github.sha }} \
+                     $ECR_REGISTRY/${{ env.ECR_REPOSITORY }}:latest
+          docker push $ECR_REGISTRY/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          docker push $ECR_REGISTRY/${{ env.ECR_REPOSITORY }}:latest
+
+      - name: Update kubeconfig
+        run: |
+          aws eks update-kubeconfig \
+            --name ${{ env.EKS_CLUSTER_NAME }} \
+            --region ${{ env.AWS_REGION }}
+
+      - name: Update image in deployment
+        run: |
+          ECR_REGISTRY=${{ steps.login-ecr.outputs.registry }}
+          kubectl set image deployment/workersapp \
+            workersapp=$ECR_REGISTRY/${{ env.ECR_REPOSITORY }}:${{ github.sha }} \
+            -n workersapp
+
+      - name: Wait for rollout
+        run: |
+          kubectl rollout status deployment/workersapp -n workersapp --timeout=300s
+
+      - name: Verify deployment
+        run: |
+          kubectl get pods -n workersapp
+          kubectl get services -n workersapp
+          echo "Deployed to AWS EKS (${{ github.event.inputs.environment }})"

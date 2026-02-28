@@ -1,0 +1,14 @@
+NAME             REFERENCE               TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+workersapp-hpa   Deployment/workersapp   cpu: 1%/70%   2         10        2          10m
+workersapp-hpa   Deployment/workersapp   cpu: 0%/70%   2         10        2          12m
+workersapp-hpa   Deployment/workersapp   cpu: 53%/70%   2         10        2          15m
+workersapp-hpa   Deployment/workersapp   cpu: 54%/70%   2         10        2          15m
+workersapp-hpa   Deployment/workersapp   cpu: 52%/70%   2         10        2          16m
+workersapp-hpa   Deployment/workersapp   cpu: 42%/70%   2         10        2          17m
+workersapp-hpa   Deployment/workersapp   cpu: 43%/70%   2         10        2          18m
+workersapp-hpa   Deployment/workersapp   cpu: 4%/70%    2         10        2          19m
+workersapp-hpa   Deployment/workersapp   cpu: 0%/70%    2         10        2          20m
+workersapp-hpa   Deployment/workersapp   cpu: 0%/70%    2         10        2          24m
+workersapp-hpa   Deployment/workersapp   cpu: 0%/70%    2         10        2          25m
+workersapp-hpa   Deployment/workersapp   cpu: 0%/70%    2         10        2          32m
+workersapp-hpa   Deployment/workersapp   cpu: 0%/70%    2         10        2          33m

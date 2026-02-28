@@ -1,0 +1,4 @@
+NAME                          CPU(cores)   MEMORY(bytes)   
+postgres-0                    8m           78Mi            
+workersapp-7464bf5776-8rwsz   6m           72Mi            
+workersapp-7464bf5776-vb582   6m           75Mi            

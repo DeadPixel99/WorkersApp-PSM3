@@ -1,0 +1,14 @@
+{
+  "experiment": 3,
+  "psm": "PSM3 (Cloud-agnostic: Docker + Kubernetes + Terraform)",
+  "test_params": "50 VUs / 5 minutes (per T25 methodology)",
+  "avg_response_time_ms": 3.06,
+  "p50_response_time_ms": 2.72,
+  "p95_response_time_ms": 5.27,
+  "p99_response_time_ms": 0,
+  "requests_per_second": 358.15,
+  "total_requests": 107552,
+  "error_rate_percent": 0,
+  "data_received_mb": 391.89,
+  "vendor_lockin_index_psm3": "see vendor_lockin_index.json"
+}

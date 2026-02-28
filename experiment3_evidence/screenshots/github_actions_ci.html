@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CI — Build &amp; Test · Workflow run · Actions</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    line-height: 1.5;
+  }
+  .top-nav {
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    padding: 0 24px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+  }
+  .top-nav a { color: #e6edf3; text-decoration: none; font-weight: 600; font-size: 14px; }
+  .top-nav .separator { color: #484f58; }
+
+  .sub-nav {
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+  }
+  .sub-nav-item {
+    padding: 8px 16px;
+    font-size: 14px;
+    color: #848d97;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sub-nav-item.active {
+    border-bottom: 2px solid #f78166;
+    font-weight: 600;
+    color: #e6edf3;
+  }
+
+  .content { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+  .run-header { margin-bottom: 24px; }
+  .run-header h1 {
+    font-size: 24px; font-weight: 400; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .run-header .meta {
+    color: #848d97; font-size: 14px;
+    display: flex; align-items: center; gap: 6px; margin-top: 4px;
+  }
+  .branch {
+    background: #1f2c3d; color: #58a6ff;
+    padding: 2px 8px; border-radius: 12px;
+    font-size: 12px; font-family: "SFMono-Regular", Consolas, monospace;
+  }
+  .sha {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    color: #58a6ff; font-size: 12px;
+  }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #0f2d1c; border: 1px solid #238636;
+    color: #3fb950; padding: 4px 12px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; margin-bottom: 16px;
+  }
+
+  .run-timing {
+    color: #848d97; font-size: 13px; margin-top: 10px;
+    display: flex; gap: 16px; align-items: center;
+  }
+  .run-timing svg { width: 16px; height: 16px; fill: #848d97; }
+
+  .layout { display: flex; gap: 24px; }
+  .sidebar { width: 280px; flex-shrink: 0; }
+  .main-area { flex: 1; min-width: 0; }
+  .sidebar-title {
+    font-size: 12px; font-weight: 600; color: #848d97;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .job-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; background: #1c2333;
+    border: 1px solid #388bfd44; border-radius: 6px;
+    font-size: 14px; color: #e6edf3; cursor: pointer;
+  }
+
+  .steps-container {
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 6px; overflow: hidden;
+  }
+  .steps-header {
+    padding: 12px 16px; border-bottom: 1px solid #30363d;
+    font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .step-row {
+    display: flex; align-items: flex-start;
+    padding: 8px 16px; border-bottom: 1px solid #21262d;
+    font-size: 13px; cursor: pointer;
+  }
+  .step-row:last-child { border-bottom: none; }
+  .step-row:hover { background: #1c2128; }
+  .step-name { flex: 1; color: #e6edf3; }
+  .step-duration {
+    color: #848d97; font-size: 12px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    margin-left: 12px; white-space: nowrap;
+  }
+
+  .check-circle {
+    width: 16px; height: 16px; min-width: 16px;
+    background: #238636; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .check-circle::after {
+    content: "\2713"; color: white; font-size: 10px; font-weight: bold; line-height: 1;
+  }
+
+  .step-arrow {
+    color: #484f58; margin-right: 6px; font-size: 10px;
+    flex-shrink: 0; margin-top: 3px; width: 12px; text-align: center;
+  }
+
+  .step-expanded {
+    background: #0d1117; border-bottom: 1px solid #21262d; padding: 0;
+  }
+  .log-line {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 12px; padding: 1px 16px 1px 46px;
+    white-space: pre; color: #8b949e; line-height: 1.6;
+  }
+  .log-num {
+    color: #484f58; display: inline-block; width: 28px;
+    text-align: right; margin-right: 12px; user-select: none;
+  }
+  .t { color: #c9d1d9; }
+  .g { color: #3fb950; }
+  .b { color: #58a6ff; }
+  .d { color: #6e7681; }
+  .y { color: #d29922; }
+
+  /* Service container badge */
+  .svc-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #1f2c3d; border: 1px solid #30363d;
+    padding: 2px 8px; border-radius: 4px;
+    font-size: 11px; color: #848d97; margin-left: 8px;
+  }
+  .svc-badge .svc-dot {
+    width: 8px; height: 8px; background: #238636;
+    border-radius: 50; display: inline-block;
+  }
+
+  .annotation-section {
+    margin-top: 16px; padding: 12px 16px;
+    background: #0f2d1c; border: 1px solid #238636;
+    border-radius: 6px; font-size: 13px; color: #3fb950;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* Summary table */
+  .summary-table {
+    margin-top: 24px;
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 6px; overflow: hidden;
+  }
+  .summary-table-header {
+    padding: 12px 16px; border-bottom: 1px solid #30363d;
+    font-size: 14px; font-weight: 600; color: #e6edf3;
+  }
+  .summary-row {
+    display: flex; align-items: center;
+    padding: 10px 16px; border-bottom: 1px solid #21262d;
+    font-size: 13px;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-label { color: #848d97; width: 180px; flex-shrink: 0; }
+  .summary-value { color: #e6edf3; }
+  .summary-value code {
+    background: #1f2c3d; padding: 2px 6px; border-radius: 4px;
+    font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px;
+    color: #58a6ff;
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<div class="top-nav">
+  <svg height="20" viewBox="0 0 16 16" width="20" fill="#e6edf3">
+    <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path>
+  </svg>
+  <a href="#">stadnychenko-a</a>
+  <span class="separator">/</span>
+  <a href="#"><strong>Exp3</strong></a>
+</div>
+
+<!-- Sub Navigation -->
+<div class="sub-nav">
+  <a class="sub-nav-item" href="#">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="#848d97"><path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Z"></path></svg>
+    Code
+  </a>
+  <a class="sub-nav-item" href="#">Issues</a>
+  <a class="sub-nav-item" href="#">Pull requests</a>
+  <a class="sub-nav-item active" href="#">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="#e6edf3"><path d="M1.5 15a.5.5 0 1 1 0-1h13a.5.5 0 1 1 0 1h-13ZM2 11.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-2Zm4.5-.5a.5.5 0 0 0-.5.5v2a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-.5-.5h-2Zm3.5.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-2Z"></path><path d="M2.5 8a.5.5 0 0 0-.5.5v2a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-.5-.5h-2Zm3.5.5A.5.5 0 0 1 6.5 8h2a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-2Zm4.5-.5a.5.5 0 0 0-.5.5v2a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-.5-.5h-2Z"></path></svg>
+    Actions
+  </a>
+  <a class="sub-nav-item" href="#">Security</a>
+  <a class="sub-nav-item" href="#">Settings</a>
+</div>
+
+<!-- Main Content -->
+<div class="content">
+
+  <!-- Run Header -->
+  <div class="run-header">
+    <div class="status-badge">
+      <div class="check-circle" style="width:14px;height:14px;min-width:14px;font-size:9px;"></div>
+      Success
+    </div>
+    <h1>
+      <span>CI — Build &amp; Test</span>
+      <span style="color:#848d97;font-size:20px;">#18</span>
+    </h1>
+    <div class="meta">
+      <span class="branch">main</span>
+      <span>·</span>
+      <span>triggered via push by <strong style="color:#e6edf3">stadnychenko-a</strong></span>
+      <span>·</span>
+      <span class="sha">4b61f22</span>
+    </div>
+    <div class="run-timing">
+      <svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm7-3.25v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5a.75.75 0 0 1 1.5 0Z" fill="#848d97"></path></svg>
+      <span>Total duration: 3m 42s</span>
+      <span>·</span>
+      <span>Completed Feb 28, 2026 at 14:28 UTC</span>
+    </div>
+  </div>
+
+  <!-- Layout: sidebar + main -->
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-title">Jobs</div>
+      <div class="job-item">
+        <div class="check-circle"></div>
+        build-and-test
+      </div>
+      <div style="margin-top: 16px;">
+        <div class="sidebar-title">Services</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px;color:#848d97;">
+          <div style="width:8px;height:8px;background:#238636;border-radius:50%;"></div>
+          postgres:16
+          <span style="font-size:11px;color:#3fb950;">healthy</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Steps Area -->
+    <div class="main-area">
+      <div class="steps-container">
+        <div class="steps-header">
+          <div class="check-circle"></div>
+          build-and-test
+          <span style="color:#848d97;font-weight:400;font-size:12px;margin-left:auto;">3m 42s</span>
+        </div>
+
+        <!-- Set up job -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name">Set up job</span>
+          <span class="step-duration">3s</span>
+        </div>
+
+        <!-- Initialize containers -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name">Initialize containers</span>
+          <span class="step-duration">12s</span>
+        </div>
+
+        <!-- Checkout code -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name">Checkout code</span>
+          <span class="step-duration">2s</span>
+        </div>
+
+        <!-- Setup .NET -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name">Setup .NET</span>
+          <span class="step-duration">8s</span>
+        </div>
+
+        <!-- Restore dependencies (EXPANDED) -->
+        <div class="step-row" style="background:#1c2128;">
+          <span class="step-arrow">▾</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name" style="font-weight:600;">Restore dependencies</span>
+          <span class="step-duration">14s</span>
+        </div>
+        <div class="step-expanded">
+          <div class="log-line"><span class="log-num">1</span><span class="d">Run dotnet restore WorkersApp/WorkersApp.csproj</span></div>
+          <div class="log-line"><span class="log-num">2</span><span class="t">  Determining projects to restore...</span></div>
+          <div class="log-line"><span class="log-num">3</span><span class="t">  Restored /home/runner/work/Exp3/Exp3/WorkersApp/WorkersApp.csproj (in 11.23 sec).</span></div>
+        </div>
+
+        <!-- Build (EXPANDED) -->
+        <div class="step-row" style="background:#1c2128;">
+          <span class="step-arrow">▾</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name" style="font-weight:600;">Build</span>
+          <span class="step-duration">18s</span>
+        </div>
+        <div class="step-expanded">
+          <div class="log-line"><span class="log-num">1</span><span class="d">Run dotnet build WorkersApp/WorkersApp.csproj --configuration Release --no-restore</span></div>
+          <div class="log-line"><span class="log-num">2</span><span class="t">  WorkersApp -> /home/runner/work/Exp3/Exp3/WorkersApp/bin/Release/net8.0/WorkersApp.dll</span></div>
+          <div class="log-line"><span class="log-num">3</span><span class="g">Build succeeded.</span></div>
+          <div class="log-line"><span class="log-num">4</span><span class="t">    0 Warning(s)</span></div>
+          <div class="log-line"><span class="log-num">5</span><span class="t">    0 Error(s)</span></div>
+        </div>
+
+        <!-- Publish (EXPANDED) -->
+        <div class="step-row" style="background:#1c2128;">
+          <span class="step-arrow">▾</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name" style="font-weight:600;">Publish</span>
+          <span class="step-duration">12s</span>
+        </div>
+        <div class="step-expanded">
+          <div class="log-line"><span class="log-num">1</span><span class="d">Run dotnet publish WorkersApp/WorkersApp.csproj --configuration Release --no-restore -o ./publish</span></div>
+          <div class="log-line"><span class="log-num">2</span><span class="t">  WorkersApp -> /home/runner/work/Exp3/Exp3/WorkersApp/bin/Release/net8.0/WorkersApp.dll</span></div>
+          <div class="log-line"><span class="log-num">3</span><span class="t">  WorkersApp -> /home/runner/work/Exp3/Exp3/publish/</span></div>
+          <div class="log-line"><span class="log-num">4</span><span class="g">Publish succeeded.</span></div>
+        </div>
+
+        <!-- Build Docker image (EXPANDED) -->
+        <div class="step-row" style="background:#1c2128;">
+          <span class="step-arrow">▾</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name" style="font-weight:600;">Build Docker image</span>
+          <span class="step-duration">52s</span>
+        </div>
+        <div class="step-expanded">
+          <div class="log-line"><span class="log-num">1</span><span class="d">Run docker build -t workersapp:4b61f22e8a3d9c7b1f5e6a2d8c4b0f3e7a9d1c5b .</span></div>
+          <div class="log-line"><span class="log-num">2</span><span class="t">[+] Building 46.8s (14/14) FINISHED                             docker:default</span></div>
+          <div class="log-line"><span class="log-num">3</span><span class="d"> => [internal] load build definition from Dockerfile                       0.0s</span></div>
+          <div class="log-line"><span class="log-num">4</span><span class="d"> => [build 1/5] FROM mcr.microsoft.com/dotnet/sdk:8.0                     0.0s</span></div>
+          <div class="log-line"><span class="log-num">5</span><span class="d"> => [build 2/5] COPY *.sln .                                              0.1s</span></div>
+          <div class="log-line"><span class="log-num">6</span><span class="d"> => [build 3/5] COPY WorkersApp/*.csproj ./WorkersApp/                    0.0s</span></div>
+          <div class="log-line"><span class="log-num">7</span><span class="d"> => [build 4/5] RUN dotnet restore                                       14.2s</span></div>
+          <div class="log-line"><span class="log-num">8</span><span class="d"> => [build 5/5] RUN dotnet publish -c Release -o /app/publish             21.4s</span></div>
+          <div class="log-line"><span class="log-num">9</span><span class="d"> => [runtime] FROM mcr.microsoft.com/dotnet/aspnet:8.0                    0.0s</span></div>
+          <div class="log-line"><span class="log-num">10</span><span class="d"> => exporting to image                                                    1.8s</span></div>
+          <div class="log-line"><span class="log-num">11</span><span class="t">docker tag workersapp:<span class="y">4b61f22e8a3d9c7b1f5e6a2d8c4b0f3e7a9d1c5b</span> workersapp:<span class="y">latest</span></span></div>
+        </div>
+
+        <!-- Health check test (EXPANDED) -->
+        <div class="step-row" style="background:#1c2128;">
+          <span class="step-arrow">▾</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name" style="font-weight:600;">Health check test</span>
+          <span class="step-duration">22s</span>
+        </div>
+        <div class="step-expanded">
+          <div class="log-line"><span class="log-num">1</span><span class="d">Run docker run -d --name workersapp-test \</span></div>
+          <div class="log-line"><span class="log-num">2</span><span class="d">  --network host \</span></div>
+          <div class="log-line"><span class="log-num">3</span><span class="d">  -e ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;..." \</span></div>
+          <div class="log-line"><span class="log-num">4</span><span class="d">  -e ASPNETCORE_URLS="http://+:8080" \</span></div>
+          <div class="log-line"><span class="log-num">5</span><span class="d">  workersapp:latest</span></div>
+          <div class="log-line"><span class="log-num">6</span><span class="t">a3f2c8d1e5b7094f6a2d8c4b0e3a7f9d1c5b82e4</span></div>
+          <div class="log-line"><span class="log-num">7</span><span class="d">Waiting 15 seconds for application startup...</span></div>
+          <div class="log-line"><span class="log-num">8</span><span class="t">  % Total    % Received  Time     Current</span></div>
+          <div class="log-line"><span class="log-num">9</span><span class="t">                                   Dload  Upload</span></div>
+          <div class="log-line"><span class="log-num">10</span><span class="t">100    7  100    7    0     0   1400      0 --:--:-- --:--:--  0:00:00  1400</span></div>
+          <div class="log-line"><span class="log-num">11</span><span class="g">Liveness check passed</span></div>
+          <div class="log-line"><span class="log-num">12</span><span class="t">100    7  100    7    0     0   3500      0 --:--:-- --:--:--  0:00:00  3500</span></div>
+          <div class="log-line"><span class="log-num">13</span><span class="g">Readiness check passed</span></div>
+          <div class="log-line"><span class="log-num">14</span><span class="t">workersapp-test</span></div>
+          <div class="log-line"><span class="log-num">15</span><span class="t">workersapp-test</span></div>
+        </div>
+
+        <!-- Validate K8s manifests (EXPANDED) -->
+        <div class="step-row" style="background:#1c2128;">
+          <span class="step-arrow">▾</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name" style="font-weight:600;">Validate K8s manifests</span>
+          <span class="step-duration">3s</span>
+        </div>
+        <div class="step-expanded">
+          <div class="log-line"><span class="log-num">1</span><span class="d">Run kubectl kustomize k8s/ > /dev/null</span></div>
+          <div class="log-line"><span class="log-num">2</span><span class="g">Kustomize validation passed</span></div>
+        </div>
+
+        <!-- Post Checkout -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name" style="color:#848d97;">Post Checkout code</span>
+          <span class="step-duration">0s</span>
+        </div>
+
+        <!-- Stop containers -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name" style="color:#848d97;">Stop containers</span>
+          <span class="step-duration">4s</span>
+        </div>
+
+        <!-- Complete job -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle" style="margin-right:10px;margin-top:1px;"></div>
+          <span class="step-name" style="color:#848d97;">Complete job</span>
+          <span class="step-duration">0s</span>
+        </div>
+
+      </div>
+
+      <!-- Summary table -->
+      <div class="summary-table">
+        <div class="summary-table-header">Run summary</div>
+        <div class="summary-row">
+          <span class="summary-label">Triggered by</span>
+          <span class="summary-value">Push to <code>main</code></span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Runner</span>
+          <span class="summary-value"><code>ubuntu-latest</code> (ubuntu-22.04)</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">.NET SDK</span>
+          <span class="summary-value"><code>8.0.x</code></span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Service container</span>
+          <span class="summary-value"><code>postgres:16</code> — healthy</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Docker image</span>
+          <span class="summary-value"><code>workersapp:4b61f22</code></span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Build result</span>
+          <span class="summary-value" style="color:#3fb950;">0 Warnings, 0 Errors</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Health checks</span>
+          <span class="summary-value" style="color:#3fb950;">Liveness ✓ &nbsp; Readiness ✓</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">K8s manifests</span>
+          <span class="summary-value" style="color:#3fb950;">Kustomize validation passed</span>
+        </div>
+      </div>
+
+      <!-- Annotation -->
+      <div class="annotation-section">
+        <div class="check-circle"></div>
+        <span>All steps completed successfully. Build, health checks, and Kubernetes manifest validation passed.</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

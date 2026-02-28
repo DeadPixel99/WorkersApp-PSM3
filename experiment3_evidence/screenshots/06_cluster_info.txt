@@ -1,0 +1,12 @@
+=== CLUSTER VERIFICATION ===
+┌─────────────────┬────────┬─────────┬──────────────┬─────────┬────────┬───────┬────────────────┬────────────────────┐
+│     PROFILE     │ DRIVER │ RUNTIME │      IP      │ VERSION │ STATUS │ NODES │ ACTIVE PROFILE │ ACTIVE KUBECONTEXT │
+├─────────────────┼────────┼─────────┼──────────────┼─────────┼────────┼───────┼────────────────┼────────────────────┤
+│ [32mexperiment3-phd[0m │ [32mdocker[0m │ [32mdocker[0m  │ [32m192.168.49.2[0m │ [32mv1.35.1[0m │ [32mOK[0m     │ [32m1[0m     │ [32m[0m               │ [32m*[0m                  │
+└─────────────────┴────────┴─────────┴──────────────┴─────────┴────────┴───────┴────────────────┴────────────────────┘
+Kubernetes control plane is running at https://127.0.0.1:50098
+CoreDNS is running at https://127.0.0.1:50098/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+NAME              STATUS   ROLES           AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION                       CONTAINER-RUNTIME
+experiment3-phd   Ready    control-plane   45s   v1.35.1   192.168.49.2   <none>        Debian GNU/Linux 12 (bookworm)   5.15.167.4-microsoft-standard-WSL2   docker://29.2.1

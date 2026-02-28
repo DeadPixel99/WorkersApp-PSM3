@@ -1,0 +1,79 @@
+# Experiment 3 / PSM3 — CI Pipeline
+# Build + Test with PostgreSQL service container
+
+name: CI — Build & Test
+
+on:
+  push:
+    branches: [main, experiment3/cloud-agnostic]
+  pull_request:
+    branches: [main]
+
+env:
+  DOTNET_VERSION: '8.0.x'
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: workersapp
+          POSTGRES_USER: workersapp
+          POSTGRES_PASSWORD: workersapp_secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U workersapp -d workersapp"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore WorkersApp/WorkersApp.csproj
+
+      - name: Build
+        run: dotnet build WorkersApp/WorkersApp.csproj --configuration Release --no-restore
+
+      - name: Publish
+        run: dotnet publish WorkersApp/WorkersApp.csproj --configuration Release --no-restore -o ./publish
+
+      - name: Build Docker image
+        run: |
+          docker build -t workersapp:${{ github.sha }} .
+          docker tag workersapp:${{ github.sha }} workersapp:latest
+
+      - name: Health check test
+        run: |
+          docker run -d --name workersapp-test \
+            --network host \
+            -e ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=workersapp;Username=workersapp;Password=workersapp_secret" \
+            -e ASPNETCORE_URLS="http://+:8080" \
+            workersapp:latest
+
+          sleep 15
+
+          curl -f http://localhost:8080/health/live || exit 1
+          echo "Liveness check passed"
+
+          curl -f http://localhost:8080/health/ready || exit 1
+          echo "Readiness check passed"
+
+          docker stop workersapp-test
+          docker rm workersapp-test
+
+      - name: Validate K8s manifests
+        run: |
+          kubectl kustomize k8s/ > /dev/null
+          echo "Kustomize validation passed"

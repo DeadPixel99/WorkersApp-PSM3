@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: workersapp
+  labels:
+    app.kubernetes.io/part-of: workersapp
+    experiment: "3"

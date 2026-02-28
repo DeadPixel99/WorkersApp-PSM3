@@ -1,0 +1,55 @@
+{
+  "vli_psm3": 0.028,
+  "vli_psm1_reference": 0.5,
+  "vli_psm2_reference": 0.95,
+  "reduction_vs_psm1": 0.472,
+  "reduction_vs_psm2": 0.922,
+  "source": "T25/T26 dissertation methodology",
+  "components": {
+    "Npgsql/PostgreSQL": {
+      "layer": "database",
+      "portable": true,
+      "score": 0.0
+    },
+    "ASP.NET Core 8.0": {
+      "layer": "framework",
+      "portable": true,
+      "score": 0.05
+    },
+    "Docker": {
+      "layer": "container",
+      "portable": true,
+      "score": 0.0
+    },
+    "Kubernetes": {
+      "layer": "orchestration",
+      "portable": true,
+      "score": 0.05
+    },
+    "Terraform": {
+      "layer": "iac",
+      "portable": true,
+      "score": 0.0
+    },
+    "PostgreSQL 16": {
+      "layer": "database",
+      "portable": true,
+      "score": 0.0
+    },
+    "nginx Ingress": {
+      "layer": "networking",
+      "portable": true,
+      "score": 0.0
+    },
+    "GitHub Actions": {
+      "layer": "cicd",
+      "portable": false,
+      "score": 0.15
+    },
+    "Kustomize": {
+      "layer": "k8s-config",
+      "portable": true,
+      "score": 0.0
+    }
+  }
+}

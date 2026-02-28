@@ -1,0 +1,4 @@
+NAME                          READY   STATUS    RESTARTS        AGE    IP           NODE              NOMINATED NODE   READINESS GATES
+postgres-0                    1/1     Running   0               3m4s   10.244.0.9   experiment3-phd   <none>           <none>
+workersapp-7464bf5776-8rwsz   1/1     Running   4 (2m20s ago)   3m4s   10.244.0.8   experiment3-phd   <none>           <none>
+workersapp-7464bf5776-vb582   1/1     Running   3 (2m44s ago)   3m4s   10.244.0.7   experiment3-phd   <none>           <none>

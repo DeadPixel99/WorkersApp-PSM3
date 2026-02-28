@@ -1,0 +1,64 @@
+# Experiment 3 / PSM3 — CD Pipeline: Azure AKS
+# Deploys to Azure on push to main
+
+name: CD — Azure AKS
+
+on:
+  push:
+    branches: [main]
+
+env:
+  AZURE_RESOURCE_GROUP: workersapp-experiment3-rg
+  AKS_CLUSTER_NAME: workersapp-aks
+  ACR_NAME: workersappacr
+  IMAGE_NAME: workersapp
+
+jobs:
+  deploy-azure:
+    runs-on: ubuntu-latest
+    environment: azure-production
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Login to ACR
+        run: |
+          az acr login --name ${{ env.ACR_NAME }}
+
+      - name: Build and push to ACR
+        run: |
+          ACR_LOGIN_SERVER=$(az acr show --name ${{ env.ACR_NAME }} --query loginServer -o tsv)
+          docker build -t $ACR_LOGIN_SERVER/${{ env.IMAGE_NAME }}:${{ github.sha }} .
+          docker tag $ACR_LOGIN_SERVER/${{ env.IMAGE_NAME }}:${{ github.sha }} \
+                     $ACR_LOGIN_SERVER/${{ env.IMAGE_NAME }}:latest
+          docker push $ACR_LOGIN_SERVER/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          docker push $ACR_LOGIN_SERVER/${{ env.IMAGE_NAME }}:latest
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group ${{ env.AZURE_RESOURCE_GROUP }} \
+            --name ${{ env.AKS_CLUSTER_NAME }} \
+            --overwrite-existing
+
+      - name: Update image in deployment
+        run: |
+          ACR_LOGIN_SERVER=$(az acr show --name ${{ env.ACR_NAME }} --query loginServer -o tsv)
+          kubectl set image deployment/workersapp \
+            workersapp=$ACR_LOGIN_SERVER/${{ env.IMAGE_NAME }}:${{ github.sha }} \
+            -n workersapp
+
+      - name: Wait for rollout
+        run: |
+          kubectl rollout status deployment/workersapp -n workersapp --timeout=300s
+
+      - name: Verify deployment
+        run: |
+          kubectl get pods -n workersapp
+          kubectl get services -n workersapp

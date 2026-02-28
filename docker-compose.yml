@@ -1,0 +1,37 @@
+# Experiment 3 / PSM3 — Docker Compose for local development
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: workersapp-postgres
+    environment:
+      POSTGRES_DB: workersapp
+      POSTGRES_USER: workersapp
+      POSTGRES_PASSWORD: workersapp_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workersapp -d workersapp"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  workersapp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: workersapp-web
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=workersapp;Username=workersapp;Password=workersapp_secret
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

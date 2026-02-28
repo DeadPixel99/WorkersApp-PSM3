@@ -1,0 +1,2 @@
+NAME                       STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-data-postgres-0   Bound    pvc-7fdd1fc4-ed70-4d1c-ad89-5b54d9851460   5Gi        RWO            standard       <unset>                 3m10s

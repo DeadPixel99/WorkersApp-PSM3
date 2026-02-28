@@ -1,0 +1,10 @@
+# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.
+namespace/workersapp created
+configmap/workersapp-config created
+secret/postgres-secret created
+service/postgres created
+service/workersapp created
+deployment.apps/workersapp created
+statefulset.apps/postgres created
+horizontalpodautoscaler.autoscaling/workersapp-hpa created
+Error from server (BadRequest): error when creating "k8s/": admission webhook "validate.nginx.ingress.kubernetes.io" denied the request: annotation nginx.ingress.kubernetes.io/connection-proxy-header contains invalid value

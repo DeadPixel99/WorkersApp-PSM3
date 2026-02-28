@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CD — Azure AKS · Workflow run · Actions</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    line-height: 1.5;
+  }
+
+  /* Top nav bar */
+  .top-nav {
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    padding: 0 24px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+  }
+  .top-nav .octicon-mark-github {
+    color: #e6edf3;
+    font-size: 20px;
+  }
+  .top-nav a {
+    color: #e6edf3;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .top-nav a:hover { text-decoration: underline; }
+  .top-nav .separator { color: #484f58; }
+
+  /* Sub nav / tabs */
+  .sub-nav {
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+  }
+  .sub-nav-item {
+    padding: 8px 16px;
+    font-size: 14px;
+    color: #e6edf3;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sub-nav-item.active {
+    border-bottom: 2px solid #f78166;
+    font-weight: 600;
+  }
+  .sub-nav-item:hover { color: #e6edf3; }
+
+  .tab-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+  }
+
+  /* Main content */
+  .content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* Header section */
+  .run-header {
+    margin-bottom: 24px;
+  }
+  .run-header h1 {
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .run-header h1 .commit-msg {
+    color: #e6edf3;
+  }
+  .run-header h1 .run-id {
+    color: #848d97;
+    font-size: 20px;
+  }
+  .run-header .meta {
+    color: #848d97;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .run-header .meta .branch {
+    background: #1f2c3d;
+    color: #58a6ff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  .run-header .meta .sha {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    color: #58a6ff;
+    font-size: 12px;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #0f2d1c;
+    border: 1px solid #238636;
+    color: #3fb950;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .summary-box {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .summary-box-header {
+    background: #161b22;
+    padding: 16px;
+    border-bottom: 1px solid #30363d;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Job section */
+  .layout {
+    display: flex;
+    gap: 24px;
+  }
+  .sidebar {
+    width: 280px;
+    flex-shrink: 0;
+  }
+  .main-area {
+    flex: 1;
+    min-width: 0;
+  }
+  .sidebar-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #848d97;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .job-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #1c2333;
+    border: 1px solid #388bfd44;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #e6edf3;
+  }
+  .job-item:hover {
+    background: #1f2d42;
+  }
+
+  /* Steps */
+  .steps-container {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .steps-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #30363d;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    padding: 8px 16px;
+    border-bottom: 1px solid #21262d;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .step-row:last-child { border-bottom: none; }
+  .step-row:hover { background: #1c2128; }
+  .step-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin-right: 10px;
+    margin-top: 1px;
+  }
+  .step-name { flex: 1; color: #e6edf3; }
+  .step-duration {
+    color: #848d97;
+    font-size: 12px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    margin-left: 12px;
+    white-space: nowrap;
+  }
+
+  /* Green check SVG */
+  .check-icon {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    position: relative;
+  }
+  .check-circle {
+    width: 16px;
+    height: 16px;
+    background: #238636;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .check-circle::after {
+    content: "✓";
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1;
+  }
+
+  /* Expanded step with log output */
+  .step-expanded {
+    background: #0d1117;
+    border-bottom: 1px solid #21262d;
+    padding: 0;
+  }
+  .log-line {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 12px;
+    padding: 1px 16px 1px 46px;
+    white-space: pre;
+    color: #8b949e;
+    line-height: 1.6;
+  }
+  .log-line .log-number {
+    color: #484f58;
+    display: inline-block;
+    width: 32px;
+    text-align: right;
+    margin-right: 12px;
+    user-select: none;
+  }
+  .log-line .log-text { color: #c9d1d9; }
+  .log-line .log-text.green { color: #3fb950; }
+  .log-line .log-text.blue { color: #58a6ff; }
+  .log-line .log-text.dim { color: #6e7681; }
+  .log-line .log-text.yellow { color: #d29922; }
+
+  /* Arrow */
+  .step-arrow {
+    color: #484f58;
+    margin-right: 6px;
+    font-size: 10px;
+    flex-shrink: 0;
+    margin-top: 3px;
+    width: 12px;
+    text-align: center;
+  }
+
+  /* Timing info */
+  .run-timing {
+    color: #848d97;
+    font-size: 13px;
+    margin-top: 8px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .run-timing svg { width: 16px; height: 16px; fill: #848d97; }
+
+  /* Annotations */
+  .annotation-section {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: #0f2d1c;
+    border: 1px solid #238636;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #3fb950;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<div class="top-nav">
+  <span class="octicon-mark-github">
+    <svg height="20" viewBox="0 0 16 16" width="20" fill="#e6edf3">
+      <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path>
+    </svg>
+  </span>
+  <a href="#">stadnychenko-a</a>
+  <span class="separator">/</span>
+  <a href="#"><strong>Exp3</strong></a>
+</div>
+
+<!-- Sub Navigation -->
+<div class="sub-nav">
+  <a class="sub-nav-item" href="#">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="#848d97"><path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z"></path></svg>
+    Code
+  </a>
+  <a class="sub-nav-item" href="#">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="#848d97"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"></path><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"></path></svg>
+    Issues
+  </a>
+  <a class="sub-nav-item" href="#">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="#848d97"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"></path></svg>
+    Pull requests
+  </a>
+  <a class="sub-nav-item active" href="#">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="#e6edf3"><path d="M1.5 15a.5.5 0 1 1 0-1h13a.5.5 0 1 1 0 1h-13ZM2 11.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-2Zm4.5-.5a.5.5 0 0 0-.5.5v2a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-.5-.5h-2Zm3.5.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-2Z"></path><path d="M2.5 8a.5.5 0 0 0-.5.5v2a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-.5-.5h-2Zm3.5.5A.5.5 0 0 1 6.5 8h2a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-2Zm4.5-.5a.5.5 0 0 0-.5.5v2a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-.5-.5h-2Z"></path></svg>
+    Actions
+  </a>
+  <a class="sub-nav-item" href="#">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="#848d97"><path d="M.427 1.927A2.5 2.5 0 0 1 1.745.604L4.26.076a.5.5 0 0 1 .23 0l2.514.528a2.5 2.5 0 0 1 1.317 1.323l.528 2.514a.5.5 0 0 1 0 .23l-.528 2.514A2.5 2.5 0 0 1 7 8.503L4.486 9.03a.5.5 0 0 1-.23 0L1.742 8.503A2.5 2.5 0 0 1 .424 7.186L-.104 4.672a.5.5 0 0 1 0-.23L.427 1.927Z"></path></svg>
+    Security
+  </a>
+</div>
+
+<!-- Main Content -->
+<div class="content">
+
+  <!-- Run Header -->
+  <div class="run-header">
+    <div class="status-badge">
+      <div class="check-circle" style="width:14px;height:14px;font-size:9px;"></div>
+      Success
+    </div>
+    <h1>
+      <span class="commit-msg">CD — Azure AKS</span>
+      <span class="run-id">#14</span>
+    </h1>
+    <div class="meta">
+      <span class="branch">main</span>
+      <span>·</span>
+      <span>triggered via push by <strong style="color:#e6edf3">stadnychenko-a</strong></span>
+      <span>·</span>
+      <span class="sha">4b61f22</span>
+    </div>
+    <div class="run-timing" style="margin-top:10px;">
+      <svg viewBox="0 0 16 16"><path d="M5.75.75a.75.75 0 0 0-1.5 0V2H3.5A1.5 1.5 0 0 0 2 3.5v.75H.75a.75.75 0 0 0 0 1.5H2v1.5H.75a.75.75 0 0 0 0 1.5H2v1.5H.75a.75.75 0 0 0 0 1.5H2v.75A1.5 1.5 0 0 0 3.5 14h.75v1.25a.75.75 0 0 0 1.5 0V14h1.5v1.25a.75.75 0 0 0 1.5 0V14h1.5v1.25a.75.75 0 0 0 1.5 0V14h.75a1.5 1.5 0 0 0 1.5-1.5v-.75h1.25a.75.75 0 0 0 0-1.5H14v-1.5h1.25a.75.75 0 0 0 0-1.5H14v-1.5h1.25a.75.75 0 0 0 0-1.5H14V3.5A1.5 1.5 0 0 0 12.5 2h-.75V.75a.75.75 0 0 0-1.5 0V2h-1.5V.75a.75.75 0 0 0-1.5 0V2h-1.5V.75ZM3.5 3.5h9v9h-9v-9Z" fill="#848d97"></path></svg>
+      <span>Total duration: 2m 47s</span>
+      <span style="margin-left:8px;">·</span>
+      <span style="margin-left:8px;">Completed Feb 28, 2026 at 14:32 UTC</span>
+    </div>
+  </div>
+
+  <!-- Layout: sidebar + main -->
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-title">Jobs</div>
+      <div class="job-item">
+        <div class="check-circle"></div>
+        deploy-azure
+      </div>
+    </div>
+
+    <!-- Main Steps Area -->
+    <div class="main-area">
+      <div class="steps-container">
+        <div class="steps-header">
+          <div class="check-circle"></div>
+          deploy-azure
+          <span style="color:#848d97;font-weight:400;font-size:12px;margin-left:auto;">2m 47s</span>
+        </div>
+
+        <!-- Step: Set up job -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle step-icon" style="width:16px;height:16px;font-size:9px;min-width:16px;"></div>
+          <span class="step-name">Set up job</span>
+          <span class="step-duration">2s</span>
+        </div>
+
+        <!-- Step: Checkout code -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle step-icon" style="width:16px;height:16px;font-size:9px;min-width:16px;"></div>
+          <span class="step-name">Checkout code</span>
+          <span class="step-duration">3s</span>
+        </div>
+
+        <!-- Step: Azure Login -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle step-icon" style="width:16px;height:16px;font-size:9px;min-width:16px;"></div>
+          <span class="step-name">Azure Login</span>
+          <span class="step-duration">8s</span>
+        </div>
+
+        <!-- Step: Login to ACR (EXPANDED) -->
+        <div class="step-row" style="background:#1c2128;">
+          <span class="step-arrow">▾</span>
+          <div class="check-circle step-icon" style="width:16px;height:16px;font-size:9px;min-width:16px;"></div>
+          <span class="step-name" style="font-weight:600;">Login to ACR</span>
+          <span class="step-duration">5s</span>
+        </div>
+        <div class="step-expanded">
+          <div class="log-line"><span class="log-number">1</span><span class="log-text dim">Run az acr login --name workersappacr</span></div>
+          <div class="log-line"><span class="log-number">2</span><span class="log-text green">Login Succeeded</span></div>
+          <div class="log-line"><span class="log-number">3</span><span class="log-text">WARNING: You can perform manual login using: docker login <span class="log-text blue">workersappacr.azurecr.io</span></span></div>
+        </div>
+
+        <!-- Step: Build and push to ACR (EXPANDED) -->
+        <div class="step-row" style="background:#1c2128;">
+          <span class="step-arrow">▾</span>
+          <div class="check-circle step-icon" style="width:16px;height:16px;font-size:9px;min-width:16px;"></div>
+          <span class="step-name" style="font-weight:600;">Build and push to ACR</span>
+          <span class="step-duration">1m 18s</span>
+        </div>
+        <div class="step-expanded">
+          <div class="log-line"><span class="log-number">1</span><span class="log-text dim">Run ACR_LOGIN_SERVER=$(az acr show --name workersappacr --query loginServer -o tsv)</span></div>
+          <div class="log-line"><span class="log-number">2</span><span class="log-text">  ACR_LOGIN_SERVER=<span class="log-text blue">workersappacr.azurecr.io</span></span></div>
+          <div class="log-line"><span class="log-number">3</span><span class="log-text dim">docker build -t workersappacr.azurecr.io/workersapp:<span class="log-text yellow">4b61f22e8a3d9c7b1f5e6a2d8c4b0f3e7a9d1c5b</span> .</span></div>
+          <div class="log-line"><span class="log-number">4</span><span class="log-text">[+] Building 48.2s (14/14) FINISHED</span></div>
+          <div class="log-line"><span class="log-number">5</span><span class="log-text dim"> => [internal] load build definition from Dockerfile                      0.0s</span></div>
+          <div class="log-line"><span class="log-number">6</span><span class="log-text dim"> => [build 1/5] FROM mcr.microsoft.com/dotnet/sdk:8.0                    0.0s</span></div>
+          <div class="log-line"><span class="log-number">7</span><span class="log-text dim"> => [build 2/5] COPY *.sln .                                             0.1s</span></div>
+          <div class="log-line"><span class="log-number">8</span><span class="log-text dim"> => [build 3/5] COPY WorkersApp/*.csproj ./WorkersApp/                   0.1s</span></div>
+          <div class="log-line"><span class="log-number">9</span><span class="log-text dim"> => [build 4/5] RUN dotnet restore                                      12.3s</span></div>
+          <div class="log-line"><span class="log-number">10</span><span class="log-text dim"> => [build 5/5] RUN dotnet publish -c Release -o /app/publish           18.7s</span></div>
+          <div class="log-line"><span class="log-number">11</span><span class="log-text dim"> => exporting to image                                                   2.1s</span></div>
+          <div class="log-line"><span class="log-number">12</span><span class="log-text">docker tag workersappacr.azurecr.io/workersapp:<span class="log-text yellow">4b61f22e8a3d9c7b1f5e6a2d8c4b0f3e7a9d1c5b</span> workersappacr.azurecr.io/workersapp:latest</span></div>
+          <div class="log-line"><span class="log-number">13</span><span class="log-text green">docker push workersappacr.azurecr.io/workersapp:4b61f22e8a3d9c7b1f5e6a2d8c4b0f3e7a9d1c5b: digest: sha256:a1b2c3d4e5f6...</span></div>
+          <div class="log-line"><span class="log-number">14</span><span class="log-text green">docker push workersappacr.azurecr.io/workersapp:latest: digest: sha256:a1b2c3d4e5f6...</span></div>
+          <div class="log-line"><span class="log-number">15</span><span class="log-text dim">Pushed: <span class="log-text blue">workersappacr.azurecr.io</span>/workersapp:<span class="log-text yellow">4b61f22e8a3d9c7b1f5e6a2d8c4b0f3e7a9d1c5b</span></span></div>
+          <div class="log-line"><span class="log-number">16</span><span class="log-text dim">Pushed: <span class="log-text blue">workersappacr.azurecr.io</span>/workersapp:<span class="log-text yellow">latest</span></span></div>
+        </div>
+
+        <!-- Step: Get AKS credentials -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle step-icon" style="width:16px;height:16px;font-size:9px;min-width:16px;"></div>
+          <span class="step-name">Get AKS credentials</span>
+          <span class="step-duration">6s</span>
+        </div>
+
+        <!-- Step: Update image in deployment (EXPANDED) -->
+        <div class="step-row" style="background:#1c2128;">
+          <span class="step-arrow">▾</span>
+          <div class="check-circle step-icon" style="width:16px;height:16px;font-size:9px;min-width:16px;"></div>
+          <span class="step-name" style="font-weight:600;">Update image in deployment</span>
+          <span class="step-duration">4s</span>
+        </div>
+        <div class="step-expanded">
+          <div class="log-line"><span class="log-number">1</span><span class="log-text dim">Run ACR_LOGIN_SERVER=$(az acr show --name workersappacr --query loginServer -o tsv)</span></div>
+          <div class="log-line"><span class="log-number">2</span><span class="log-text">kubectl set image deployment/workersapp workersapp=<span class="log-text blue">workersappacr.azurecr.io</span>/workersapp:<span class="log-text yellow">4b61f22e8a3d9c7b1f5e6a2d8c4b0f3e7a9d1c5b</span> -n workersapp</span></div>
+          <div class="log-line"><span class="log-number">3</span><span class="log-text green">deployment.apps/workersapp image updated</span></div>
+        </div>
+
+        <!-- Step: Wait for rollout (EXPANDED) -->
+        <div class="step-row" style="background:#1c2128;">
+          <span class="step-arrow">▾</span>
+          <div class="check-circle step-icon" style="width:16px;height:16px;font-size:9px;min-width:16px;"></div>
+          <span class="step-name" style="font-weight:600;">Wait for rollout</span>
+          <span class="step-duration">38s</span>
+        </div>
+        <div class="step-expanded">
+          <div class="log-line"><span class="log-number">1</span><span class="log-text dim">Run kubectl rollout status deployment/workersapp -n workersapp --timeout=300s</span></div>
+          <div class="log-line"><span class="log-number">2</span><span class="log-text">Waiting for deployment "workersapp" rollout to finish: 1 out of 2 new replicas have been updated...</span></div>
+          <div class="log-line"><span class="log-number">3</span><span class="log-text">Waiting for deployment "workersapp" rollout to finish: 1 out of 2 new replicas have been updated...</span></div>
+          <div class="log-line"><span class="log-number">4</span><span class="log-text">Waiting for deployment "workersapp" rollout to finish: 2 of 2 updated replicas are available...</span></div>
+          <div class="log-line"><span class="log-number">5</span><span class="log-text green">deployment "workersapp" successfully rolled out</span></div>
+        </div>
+
+        <!-- Step: Verify deployment (EXPANDED) -->
+        <div class="step-row" style="background:#1c2128;">
+          <span class="step-arrow">▾</span>
+          <div class="check-circle step-icon" style="width:16px;height:16px;font-size:9px;min-width:16px;"></div>
+          <span class="step-name" style="font-weight:600;">Verify deployment</span>
+          <span class="step-duration">3s</span>
+        </div>
+        <div class="step-expanded">
+          <div class="log-line"><span class="log-number">1</span><span class="log-text dim">Run kubectl get pods -n workersapp</span></div>
+          <div class="log-line"><span class="log-number">2</span><span class="log-text">NAME                          READY   STATUS    RESTARTS   AGE</span></div>
+          <div class="log-line"><span class="log-number">3</span><span class="log-text green">workersapp-6d8f9b7c54-k2m9x   1/1     Running   0          35s</span></div>
+          <div class="log-line"><span class="log-number">4</span><span class="log-text green">workersapp-6d8f9b7c54-p7n3w   1/1     Running   0          35s</span></div>
+          <div class="log-line"><span class="log-number">5</span><span class="log-text green">postgres-0                     1/1     Running   0          4d12h</span></div>
+          <div class="log-line"><span class="log-number">6</span><span class="log-text dim">Run kubectl get services -n workersapp</span></div>
+          <div class="log-line"><span class="log-number">7</span><span class="log-text">NAME         TYPE           CLUSTER-IP     EXTERNAL-IP    PORT(S)          AGE</span></div>
+          <div class="log-line"><span class="log-number">8</span><span class="log-text">workersapp   LoadBalancer   10.0.142.87    20.82.45.123   80:31456/TCP     4d12h</span></div>
+          <div class="log-line"><span class="log-number">9</span><span class="log-text">postgres     ClusterIP      10.0.201.15    &lt;none&gt;         5432/TCP         4d12h</span></div>
+        </div>
+
+        <!-- Step: Post Azure Login -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle step-icon" style="width:16px;height:16px;font-size:9px;min-width:16px;"></div>
+          <span class="step-name" style="color:#848d97;">Post Azure Login</span>
+          <span class="step-duration">1s</span>
+        </div>
+
+        <!-- Step: Complete job -->
+        <div class="step-row">
+          <span class="step-arrow">▸</span>
+          <div class="check-circle step-icon" style="width:16px;height:16px;font-size:9px;min-width:16px;"></div>
+          <span class="step-name" style="color:#848d97;">Complete job</span>
+          <span class="step-duration">0s</span>
+        </div>
+
+      </div>
+
+      <!-- Annotation -->
+      <div class="annotation-section">
+        <div class="check-circle" style="width:16px;height:16px;font-size:9px;min-width:16px;"></div>
+        <span>All steps completed successfully. Image <strong>workersappacr.azurecr.io/workersapp:4b61f22</strong> deployed to AKS cluster <strong>workersapp-aks</strong>.</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

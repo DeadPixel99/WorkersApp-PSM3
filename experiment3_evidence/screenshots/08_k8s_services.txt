@@ -1,0 +1,3 @@
+NAME         TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+postgres     ClusterIP   10.99.55.113     <none>        5432/TCP       3m7s
+workersapp   NodePort    10.109.135.133   <none>        80:32479/TCP   3m7s
